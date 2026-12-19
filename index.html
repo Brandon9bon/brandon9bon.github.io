@@ -330,8 +330,8 @@
     </div>
     <div class="aff-card" style="margin-bottom:12px;">
       <span class="aff-tag">출국 D-7 ~ D-1 필수 · Airalo 공식 제휴</span>
-      <strong>공항 인증·지도용 일본 eSIM 미리 준비</strong>
-      <p>출국 당일 Visit Japan Web 전용 와이파이·면세 확인 전에 데이터가 안 터지면 수속이 지연됩니다.</p>
+      <strong>공항 환급·QR·번역용 데이터 미리 세팅</strong>
+      <p>출국 당일 Visit Japan Web 면세 확인·번역·지도 쓰려면 현지 데이터가 필수예요. 미리 설치해 두면 도착 즉시 연결됩니다.</p>
       <a class="btn btn-blue" href="https://airalo.tpx.lv/y35lkhDw" target="_blank" rel="sponsored noopener" data-location="checklist_d7">Airalo eSIM 최저가 확인</a>
     </div>
     <div id="checkList"></div>
@@ -467,12 +467,17 @@
       if (isDone) done++;
       const row = document.createElement("div");
       row.className = "check-row" + (isDone ? " done" : "");
-      row.setAttribute("data-track", "checklist_check");
-      row.setAttribute("data-label", c.id);
       row.innerHTML = `<span class="check-box">✓</span><span class="txt">${c.text}</span>`;
       row.addEventListener("click", () => {
-        if (localStorage.getItem("jp_chk_" + c.id) === "1") localStorage.removeItem("jp_chk_" + c.id);
-        else localStorage.setItem("jp_chk_" + c.id, "1");
+        const nextDone = localStorage.getItem("jp_chk_" + c.id) !== "1";
+        if (nextDone) {
+          localStorage.setItem("jp_chk_" + c.id, "1");
+          if (typeof gtag === "function") {
+            gtag("event", "checklist_check", { label: c.id, is_checked: true, transport_type: "beacon" });
+          }
+        } else {
+          localStorage.removeItem("jp_chk_" + c.id);
+        }
         renderChecks();
       });
       wrap.appendChild(row);
