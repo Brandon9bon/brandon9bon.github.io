@@ -15,6 +15,13 @@
 <meta name="twitter:description" content="2026.11.01 사후 환급제 계산 + $800 입국 면세 한도 누적 체크">
 <link rel="canonical" href="https://brandon9bon.github.io/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧾</text></svg>">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XKJTCFQQ8G"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XKJTCFQQ8G', { anonymize_ip: true });
+</script>
 <script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
   (function () {
       var script = document.createElement("script");
@@ -296,7 +303,7 @@
     <div class="status-line status-ok" id="minCheckLine">✓ 세전 10,000엔 — 면세 환급 기준(세전 5,000엔) 충족!</div>
 
     <div style="margin-top:12px;">
-      <button class="btn btn-primary" id="btnAddReceipt" type="button">이 영수증을 입국 한도($800)에 추가</button>
+      <button class="btn btn-primary" id="btnAddReceipt" type="button" data-track="calc_run" data-label="add_receipt">이 영수증을 입국 한도($800)에 추가</button>
     </div>
   </section>
 
@@ -315,28 +322,17 @@
     <div class="receipt-list" id="receiptList"></div>
   </section>
 
-  <!-- Affiliate Monetization Cards (Replace href URLs with your actual affiliate links) -->
+  <!-- Departure Checklist (D-7~D-1 eSIM placed first per timing alignment) -->
   <section class="card">
     <div class="card-head">
-      <h2 class="card-title">출국 전 필수 준비 (제휴 추천)</h2>
-      <span class="card-sub">광고 · 제휴 링크 영역</span>
-    </div>
-    <div class="aff-grid">
-      <div class="aff-card">
-        <span class="aff-tag">eSIM 데이터 · Airalo 공식 제휴</span>
-        <strong>일본 여행 eSIM 최저가 비교</strong>
-        <p>Visit Japan Web 공항 인증과 지도 검색용 데이터를 미리 준비하세요.</p>
-        <a class="btn btn-blue" href="https://airalo.tpx.lv/y35lkhDw" target="_blank" rel="sponsored noopener">Airalo eSIM 보러가기</a>
-      </div>
-      <!-- Trip.com / Agoda card hidden until real affiliate link is issued -->
-    </div>
-  </section>
-
-  <!-- Departure Checklist -->
-  <section class="card">
-    <div class="card-head">
-      <h2 class="card-title">3. 2026 공항 출국 수속 체크리스트</h2>
+      <h2 class="card-title">3. 2026 출국 전 &amp; 공항 체크리스트</h2>
       <span class="card-sub" id="checkCount">0 / 6 완료</span>
+    </div>
+    <div class="aff-card" style="margin-bottom:12px;">
+      <span class="aff-tag">출국 D-7 ~ D-1 필수 · Airalo 공식 제휴</span>
+      <strong>공항 인증·지도용 일본 eSIM 미리 준비</strong>
+      <p>출국 당일 Visit Japan Web 전용 와이파이·면세 확인 전에 데이터가 안 터지면 수속이 지연됩니다.</p>
+      <a class="btn btn-blue" href="https://airalo.tpx.lv/y35lkhDw" target="_blank" rel="sponsored noopener" data-location="checklist_d7">Airalo eSIM 최저가 확인</a>
     </div>
     <div id="checkList"></div>
   </section>
@@ -358,6 +354,16 @@
       <summary>소모품 하나만 뜯어 먹었는데 나머지 환급되나요?</summary>
       <p>아니요. 영수증 1건 단위로 심사하므로 같은 영수증 안의 물건 중 하나라도 없거나 소비하면 그 영수증 전체가 환급 대상에서 제외됩니다.</p>
     </details>
+  </section>
+
+  <!-- Footer Affiliate Reminder -->
+  <section class="card">
+    <div class="aff-card">
+      <span class="aff-tag">광고 · 제휴 링크 영역</span>
+      <strong>일본 여행 eSIM 아직 안 챙기셨나요?</strong>
+      <p>출국 전 Airalo에서 요금제 비교 후 미리 설치해 두면 공항 도착 즉시 연결됩니다.</p>
+      <a class="btn btn-blue" href="https://airalo.tpx.lv/y35lkhDw" target="_blank" rel="sponsored noopener" data-location="footer">Airalo eSIM 보러가기</a>
+    </div>
   </section>
 
   <p class="disclosure">
@@ -461,6 +467,8 @@
       if (isDone) done++;
       const row = document.createElement("div");
       row.className = "check-row" + (isDone ? " done" : "");
+      row.setAttribute("data-track", "checklist_check");
+      row.setAttribute("data-label", c.id);
       row.innerHTML = `<span class="check-box">✓</span><span class="txt">${c.text}</span>`;
       row.addEventListener("click", () => {
         if (localStorage.getItem("jp_chk_" + c.id) === "1") localStorage.removeItem("jp_chk_" + c.id);
@@ -509,6 +517,25 @@
   renderReceipts();
   renderChecks();
 })();
+</script>
+<script>
+  document.addEventListener('click', function (e) {
+    var airaloLink = e.target.closest('a[href*="airalo.tpx.lv"]');
+    if (airaloLink && typeof gtag === 'function') {
+      gtag('event', 'airalo_click', {
+        cta_location: airaloLink.dataset.location || 'default',
+        link_url: airaloLink.href,
+        transport_type: 'beacon'
+      });
+    }
+    var tracked = e.target.closest('[data-track]');
+    if (tracked && typeof gtag === 'function') {
+      gtag('event', tracked.dataset.track, {
+        label: tracked.dataset.label || '',
+        transport_type: 'beacon'
+      });
+    }
+  });
 </script>
 </body>
 </html>
