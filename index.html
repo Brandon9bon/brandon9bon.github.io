@@ -149,6 +149,24 @@
   }
   .input:focus { border-color: var(--accent); background: #FFFFFF; }
 
+  .preset-wrap { margin-bottom: 10px; }
+  .preset-label { font-size: 12px; font-weight: 700; color: var(--sub); margin-bottom: 6px; }
+  .preset-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .preset-chip {
+    appearance: none; -webkit-appearance: none;
+    border: 1.5px solid var(--line); border-radius: 12px;
+    background: #FAFBFC; color: var(--text);
+    min-height: 42px; padding: 8px 4px;
+    font-family: inherit; font-size: clamp(12px, 3.6vw, 13.5px); font-weight: 700;
+    white-space: nowrap; cursor: pointer;
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .preset-chip:active { transform: scale(0.98); }
+  .preset-chip.active {
+    background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+  }
+  .paid-note { margin: -4px 0 0; font-size: 12px; line-height: 1.45; color: var(--sub); }
+
   .seg {
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
     background: #F0F2F5; padding: 4px; border-radius: 12px;
@@ -276,6 +294,15 @@
       </div>
     </div>
 
+    <div class="preset-wrap">
+      <div class="preset-label">예시 금액 눌러서 바로 계산 (세금 포함 기준)</div>
+      <div class="preset-row" role="group" aria-label="예시 금액 선택">
+        <button type="button" class="preset-chip" data-preset="11000" aria-pressed="false">11,000엔</button>
+        <button type="button" class="preset-chip" data-preset="33000" aria-pressed="false">33,000엔</button>
+        <button type="button" class="preset-chip" data-preset="55000" aria-pressed="false">55,000엔</button>
+      </div>
+    </div>
+
     <div class="grid-2">
       <div class="field">
         <label for="storeName">매장·메모 (선택)</label>
@@ -286,6 +313,7 @@
         <input class="input" id="paidJpy" type="number" step="100" value="11000" placeholder="예: 11000">
       </div>
     </div>
+    <p class="paid-note">※ 10%·8% 혼합 영수증은 세금 포함 금액을 나눠 입력해 주세요.</p>
 
     <div class="result-box">
       <div>
@@ -393,6 +421,7 @@
   const elFxUsd = document.getElementById("fxUsd");
   const elPaid = document.getElementById("paidJpy");
   const elStore = document.getElementById("storeName");
+  const presetChips = Array.from(document.querySelectorAll(".preset-chip"));
 
   function calcCurrent() {
     const fxJpy = Number(elFxJpy.value) || 910;
@@ -487,12 +516,43 @@
     document.getElementById("checkCount").textContent = `${done} / ${CHECKS.length} 완료`;
   }
 
+  function syncPresetChips() {
+    const val = elPaid.value === "" ? NaN : Number(elPaid.value);
+    presetChips.forEach(chip => {
+      const on = Number(chip.dataset.preset) === val;
+      chip.classList.toggle("active", on);
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  presetChips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      const amount = Number(chip.dataset.preset);
+      elPaid.value = String(amount);
+      syncPresetChips();
+      calcCurrent();
+      if (typeof gtag === "function") {
+        gtag("event", "preset_click", {
+          label: String(amount),
+          rate,
+          transport_type: "beacon"
+        });
+      }
+    });
+  });
+
   document.querySelectorAll("#taxSeg button").forEach(b => {
     b.addEventListener("click", () => {
       document.querySelectorAll("#taxSeg button").forEach(x => x.classList.remove("active"));
       b.classList.add("active");
       rate = Number(b.dataset.rate);
       calcCurrent();
+      if (typeof gtag === "function") {
+        gtag("event", "rate_switch", {
+          label: String(rate),
+          transport_type: "beacon"
+        });
+      }
     });
   });
 
@@ -500,6 +560,23 @@
     calcCurrent();
     renderReceipts();
   }));
+
+  let calcInputTimer = null;
+  elPaid.addEventListener("input", () => {
+    syncPresetChips();
+    if (calcInputTimer) clearTimeout(calcInputTimer);
+    calcInputTimer = setTimeout(() => {
+      const paid = Number(elPaid.value) || 0;
+      if (paid > 0 && typeof gtag === "function") {
+        gtag("event", "calc_input", {
+          label: "paid_jpy",
+          rate,
+          amount: paid,
+          transport_type: "beacon"
+        });
+      }
+    }, 600);
+  });
 
   document.getElementById("btnAddReceipt").addEventListener("click", () => {
     const cur = calcCurrent();
@@ -520,6 +597,7 @@
     renderReceipts();
   });
 
+  syncPresetChips();
   calcCurrent();
   renderReceipts();
   renderChecks();
