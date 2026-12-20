@@ -24,15 +24,6 @@
   gtag('js', new Date());
   gtag('config', 'G-XKJTCFQQ8G', { anonymize_ip: true });
 </script>
-<script nowprocket data-noptimize="1" data-cfasync="false" data-wpfc-render="false" seraph-accel-crit="1" data-no-defer="1" data-cmp-ab="2">
-  (function () {
-      var script = document.createElement("script");
-      script.async = 1;
-      script.setAttribute("data-cmp-ab","2");
-      script.src = 'https://tpembars.com/NjIwMjE5.js?t=620219';
-      document.head.appendChild(script);
-  })();
-</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -205,7 +196,6 @@
     text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
   }
   .btn-primary { background: var(--accent); color: #FFFFFF; }
-  .btn-blue { background: var(--blue); color: #FFFFFF; }
   .btn-ghost { background: #F0F2F5; color: var(--text); width: auto; min-height: 36px; padding: 6px 12px; font-size: 12px; }
 
   .receipt-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
@@ -233,19 +223,6 @@
   }
   .check-row.done .check-box { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
   .check-row.done span.txt { color: var(--quiet); text-decoration: line-through; }
-
-  /* Monetization Cards */
-  .aff-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
-  .aff-card {
-    background: #F8FAFC;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 14px;
-    display: flex; flex-direction: column; gap: 6px;
-  }
-  .aff-tag { font-size: 11px; font-weight: 800; color: var(--blue); }
-  .aff-card strong { font-size: 14.5px; }
-  .aff-card p { margin: 0; font-size: 12.5px; color: var(--sub); flex: 1; }
 
   .disclosure {
     font-size: 11.5px; color: var(--quiet); text-align: center; padding: 6px 8px;
@@ -352,22 +329,14 @@
     <div class="receipt-list" id="receiptList"></div>
   </section>
 
-  <!-- Departure Checklist (D-7~D-1 eSIM placed first per timing alignment) -->
+  <!-- Departure Checklist -->
   <section class="card">
     <div class="card-head">
       <h2 class="card-title">3. 2026 출국 전 &amp; 공항 체크리스트</h2>
       <span class="card-sub" id="checkCount">0 / 6 완료</span>
     </div>
-    <div class="aff-card" style="margin-bottom:12px;">
-      <span class="aff-tag">출국 D-7 ~ D-1 · Airalo 공식 제휴</span>
-      <strong>공항 환급·QR·번역용 데이터 미리 세팅</strong>
-      <p>일본 도착 직후부터 귀국 공항 면세 확인·번역·지도까지 끊김 없이 쓰려면 현지 데이터가 편해요. 미리 설치해 두면 도착 즉시 연결됩니다.</p>
-      <a class="btn btn-blue" href="https://airalo.tpx.lv/y35lkhDw" target="_blank" rel="sponsored noopener" data-location="checklist_d7">Airalo eSIM 최저가 확인</a>
-    </div>
     <div id="checkList"></div>
   </section>
-
-  <!-- Digital Product Upsell Card hidden until real Kmong / Gumroad link is live -->
 
   <!-- SEO FAQ -->
   <section class="card">
@@ -386,19 +355,8 @@
     </details>
   </section>
 
-  <!-- Footer Affiliate Reminder -->
-  <section class="card">
-    <div class="aff-card">
-      <span class="aff-tag">광고 · 제휴 링크 영역</span>
-      <strong>일본 여행 eSIM 아직 안 챙기셨나요?</strong>
-      <p>출국 전 Airalo에서 요금제 비교 후 미리 설치해 두면 공항 도착 즉시 연결됩니다.</p>
-      <a class="btn btn-blue" href="https://airalo.tpx.lv/y35lkhDw" target="_blank" rel="sponsored noopener" data-location="footer">Airalo eSIM 보러가기</a>
-    </div>
-  </section>
-
   <p class="disclosure">
-    ※ 이 페이지의 제휴 링크를 통해 예약·구매 시 일정액의 수수료를 제공받을 수 있습니다(구매자 추가 비용 없음).<br>
-    ※ 환급 기준은 일본 세관·국세청 2026.11.01 시행 안내를 기준으로 작성되었으며, 실제 환급액은 결제사·환급 대행 수수료에 따라 달라질 수 있습니다.
+    ※ 환급 기준은 일본 세관·국세청 2026.11.01 시행 안내를 기준으로 작성되었으며, 실제 돌려받는 금액은 결제·환급 수단에 따라 달라질 수 있습니다.
   </p>
 </div>
 
@@ -605,14 +563,6 @@
 </script>
 <script>
   document.addEventListener('click', function (e) {
-    var airaloLink = e.target.closest('a[href*="airalo.tpx.lv"]');
-    if (airaloLink && typeof gtag === 'function') {
-      gtag('event', 'airalo_click', {
-        cta_location: airaloLink.dataset.location || 'default',
-        link_url: airaloLink.href,
-        transport_type: 'beacon'
-      });
-    }
     var tracked = e.target.closest('[data-track]');
     if (tracked && typeof gtag === 'function') {
       gtag('event', tracked.dataset.track, {
